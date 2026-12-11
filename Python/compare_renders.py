@@ -9,7 +9,6 @@ import matplotlib.pyplot as plt
 
 
 def load_ppm(path):
-    """The renderer's ASCII P3 output, as floats in [0, 1] (display-referred, gamma applied)."""
     with open(path) as f:
         tokens = f.read().split()
     assert tokens[0] == "P3", f"{path} is not a P3 PPM"
@@ -18,7 +17,6 @@ def load_ppm(path):
 
 
 def load_pfm(path):
-    """The renderer's linear output, flipped so row 0 is the top like the PPM."""
     with open(path, "rb") as f:
         f.readline()
         w, h = map(int, f.readline().split())

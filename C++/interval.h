@@ -6,11 +6,10 @@ class interval {
   public:
     double min, max;
 
-    interval() : min(+infinity), max(-infinity) {} // Default interval is empty
+    interval() : min(+infinity), max(-infinity) {} 
 
     interval(double min, double max) : min(min), max(max) {}
 
-    // Tightest interval enclosing both a and b
     interval(const interval& a, const interval& b) {
         min = a.min <= b.min ? a.min : b.min;
         max = a.max >= b.max ? a.max : b.max;

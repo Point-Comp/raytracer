@@ -18,7 +18,7 @@ class triangle : public hittable {
         auto det = dot(edge1, h);
 
         if (std::fabs(det) < 1e-8)
-            return false;   // ray parallel to triangle
+            return false;   
 
         auto inv_det = 1.0 / det;
         vec3 s = r.origin() - v0;

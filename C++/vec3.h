@@ -48,7 +48,6 @@ class vec3 {
     }
 
     bool near_zero() const {
-        // Return true if the vector is close to zero in all dimensions.
         auto s = 1e-8;
         return (std::fabs(e[0]) < s) && (std::fabs(e[1]) < s) && (std::fabs(e[2]) < s);
     }
@@ -67,7 +66,6 @@ class vec3 {
 using point3 = vec3;
 
 
-// Vector Utility Functions
 
 inline std::ostream& operator<<(std::ostream& out, const vec3& v) {
     return out << v.e[0] << ' ' << v.e[1] << ' ' << v.e[2];

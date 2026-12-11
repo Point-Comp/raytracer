@@ -7,24 +7,18 @@
 
 #include <algorithm>
 
-// Bounding volume hierarchy: a binary tree of boxes. A ray that misses a
-// node's box skips everything beneath it, so a hit costs ~log2(n) box tests
-// instead of n object tests.
+
 class bvh_node : public hittable {
   public:
     bvh_node(hittable_list list) : bvh_node(list.objects, 0, list.objects.size()) {
-        // The list is copied so the sort below doesn't reorder the caller's
-        // objects. The copy only lives until this constructor returns.
+     
     }
 
-    // Builds the tree over objects[start, end)
     bvh_node(std::vector<shared_ptr<hittable>>& objects, size_t start, size_t end) {
-        // Box around every object in this span
         bbox = aabb::empty;
         for (size_t i = start; i < end; i++)
             bbox = aabb(bbox, objects[i]->bounding_box());
 
-        // Split along the longest axis, so the two halves overlap as little as possible
         int axis = bbox.longest_axis();
         auto comparator = (axis == 0) ? box_x_compare
                         : (axis == 1) ? box_y_compare
@@ -38,7 +32,6 @@ class bvh_node : public hittable {
             left  = objects[start];
             right = objects[start+1];
         } else {
-            // Sort along the axis and split at the median
             std::sort(std::begin(objects) + start, std::begin(objects) + end, comparator);
 
             auto mid = start + object_span/2;
@@ -51,7 +44,6 @@ class bvh_node : public hittable {
         if (!bbox.hit(r, ray_t))
             return false;
 
-        // If the left child hits, only accept right-child hits that are closer
         bool hit_left  = left->hit(r, ray_t, rec);
         bool hit_right = right->hit(r, interval(ray_t.min, hit_left ? rec.t : ray_t.max), rec);
 

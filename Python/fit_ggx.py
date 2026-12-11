@@ -22,8 +22,6 @@ data = load_merl(merl_path)
 rng = np.random.default_rng(0)
 n_pairs = 200000
 
-# Sample table bins rather than uniform directions: the table packs its theta_half
-# bins densely near the highlight, so uniform directions would almost never hit it
 th = rng.integers(0, 90, n_pairs)
 td = rng.integers(0, 90, n_pairs)
 pd = rng.integers(0, 180, n_pairs)
@@ -31,12 +29,9 @@ wi, wo = merl_bin_directions(th, td, pd)
 
 target, valid = merl_lookup(data, wi, wo)
 
-# MERL's measurements are unreliable near grazing, so leave out directions beyond 80 degrees
 max_angle = np.cos(np.radians(80))
 valid &= (wi[:, 1] > max_angle) & (wo[:, 1] > max_angle)
 wi, wo, target = wi[valid], wo[valid], target[valid]
-# True log space: log1p(x) is nearly linear for x < 1, which is most of the table,
-# so it barely penalised a tail many times too high. eps sits below the table's lowest values.
 eps = 1e-4
 if args.loss == "log":
     transform = lambda x: np.log(x + eps)
@@ -51,7 +46,6 @@ def loss(x):
     return np.mean((transform(ggx_eval(wi, wo, f0, roughness)) - log_target) ** 2)
 
 
-# Several starting roughnesses, since the loss can have local minima
 best = None
 for r0 in [0.1, 0.3, 0.6]:
     result = minimize(loss, x0=[r0, 0.5, 0.5, 0.5], method="L-BFGS-B",

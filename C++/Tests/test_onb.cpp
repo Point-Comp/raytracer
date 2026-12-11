@@ -25,8 +25,8 @@ int main() {
         vec3(0, 1, 0),              
         vec3(1, 0, 0),
         vec3(0, 0, -1),
-        vec3(0.3, 0.8, -0.5),       // arbitrary
-        vec3(-2.0, 0.1, 0.4)        // not unit length on purpose
+        vec3(0.3, 0.8, -0.5),      
+        vec3(-2.0, 0.1, 0.4)        
     };
 
     std::vector<vec3> test_vectors = {
