@@ -4,23 +4,27 @@
 #include "interval.h"
 #include "ray.h"
 
+// Axis-aligned bounding box, stored as one interval per axis
 class aabb {
   public:
     interval x, y, z;
 
-    aabb() {} // Default box is empty
+    aabb() {} // Default box is empty, since intervals default to empty
 
     aabb(const interval& x, const interval& y, const interval& z)
       : x(x), y(y), z(z) {
         pad_to_minimums();
     }
 
+    // Box with a and b as opposite corners, in any order
     aabb(const point3& a, const point3& b) {
         x = (a[0] <= b[0]) ? interval(a[0], b[0]) : interval(b[0], a[0]);
         y = (a[1] <= b[1]) ? interval(a[1], b[1]) : interval(b[1], a[1]);
         z = (a[2] <= b[2]) ? interval(a[2], b[2]) : interval(b[2], a[2]);
         pad_to_minimums();
     }
+
+    // Tightest box enclosing both boxes
     aabb(const aabb& box0, const aabb& box1) {
         x = interval(box0.x, box1.x);
         y = interval(box0.y, box1.y);
@@ -33,6 +37,8 @@ class aabb {
         return x;
     }
 
+    // Slab test: clip the ray's t-range against each axis's pair of planes.
+    // If the range ever becomes empty, the ray misses the box.
     bool hit(const ray& r, interval ray_t) const {
         const point3& ray_orig = r.origin();
         const vec3&   ray_dir  = r.direction();
@@ -58,6 +64,7 @@ class aabb {
         return true;
     }
 
+    // Index of the box's longest axis (0 = x, 1 = y, 2 = z)
     int longest_axis() const {
         if (x.size() > y.size())
             return x.size() > z.size() ? 0 : 2;
@@ -68,6 +75,8 @@ class aabb {
     static const aabb empty, universe;
 
   private:
+    // A flat triangle lying in an axis plane has a zero-thickness box,
+    // which the slab test can miss. Give every side a tiny thickness.
     void pad_to_minimums() {
         double delta = 0.0001;
         if (x.size() < delta) x = x.expand(delta);

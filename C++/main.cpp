@@ -34,7 +34,8 @@ int main(int argc, char** argv) {
     auto mirror = make_shared<metal>(color(0.9, 0.9, 0.9), 0.0);
     world.add(make_shared<sphere>(point3(2.5, 1.0, 1.0), 1.0, mirror));
 
-
+    // Wrap the scene in a BVH so each ray tests ~log2(n) boxes instead of every object.
+    // Set use_bvh to false to render the plain list, for comparing against the old code.
     const bool use_bvh = true;
     bvh_node bvh(world);
 

@@ -18,6 +18,7 @@ def dot(a, b):
     return np.sum(a * b, axis=-1)
 
 
+# Directions are (N, 3) arrays in the renderer's local frame, normal = +y
 
 def rotate(v, axis, angle):
     c = np.cos(angle)[:, None]
@@ -85,6 +86,7 @@ def random_upper_hemisphere(rng, n):
 
 
 def merl_bin_directions(th, td, pd):
+    """Inverse of merl_lookup's index mapping: (wi, wo) at the centre of each table bin, phi_half = 0."""
     theta_half = ((th + 0.5) / 90) ** 2 * (np.pi / 2)
     theta_diff = (td + 0.5) / 90 * (np.pi / 2)
     phi_diff = (pd + 0.5) / 180 * np.pi

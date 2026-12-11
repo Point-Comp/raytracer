@@ -59,6 +59,7 @@ int main() {
         double albedo_cos = sampled_albedo(cosine,  wo, n_samples, accepted_cos);
         double accept_rate = double(accepted_mix) / n_samples;
 
+        // The returned pdf must be the combined pdf, whichever branch drew the direction
         double worst_pdf_mismatch = 0;
         for (int s = 0; s < 100000; s++) {
             bsdf_sample bs;

@@ -9,11 +9,13 @@
 #include <stdexcept>
 #include <string>
 
+// Microfacet reflection with the GGX distribution, in the local shading frame (normal = +y)
 class ggx : public material {
   public:
     ggx(const color& f0, double roughness)
       : f0(f0), alpha(std::fmax(1e-3, roughness * roughness)) {}
 
+    // Loads parameters fitted by Python/fit_ggx.py, e.g. ggx("../Data/ggx_params.json", "gold-metallic-paint")
     ggx(const std::string& params_path, const std::string& material_name) {
         std::ifstream file(params_path);
         if (!file.is_open())
@@ -46,7 +48,8 @@ class ggx : public material {
         return D(h) * F(dot(wi, h)) * G1(wi) * G1(wo) / (4 * wi.y() * wo.y());
     }
 
-
+    // Sampling picks h with density D(h) * cos(theta_h); reflecting about h
+    // changes variables to wi, with Jacobian 1 / (4 * dot(wo, h)).
     double pdf(const vec3& wi, const vec3& wo) const override {
         if (wi.y() <= 0 || wo.y() <= 0) return 0.0;
 
@@ -56,6 +59,7 @@ class ggx : public material {
         return D(h) * h.y() / (4 * wo_dot_h);
     }
 
+    // Draws h from D(h) * cos(theta_h) and reflects wo about it; the result can be below the surface
     vec3 sample_direction(const vec3& wo) const {
         double u1 = random_double();
         double u2 = random_double();
@@ -83,6 +87,7 @@ class ggx : public material {
     color  f0;
     double alpha;
 
+    // Parses the first number after pos (skipping the key, ':' and '['), stopping before end
     static double read_number(const std::string& json, size_t pos, size_t end, const std::string& name) {
         if (pos == std::string::npos || pos >= end)
             throw std::runtime_error("ggx: malformed entry for " + name);

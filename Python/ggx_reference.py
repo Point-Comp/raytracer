@@ -10,6 +10,7 @@ out_path = "Tests/ggx_reference.txt"
 with open(params_path) as f:
     fitted = json.load(f)
 
+# "fixed" lines are built in C++ from the numbers on the line; named lines through the JSON constructor
 param_sets = [("fixed", 0.05, [1.0, 0.71, 0.29]),
               ("fixed", 0.3, [0.9, 0.6, 0.3]),
               ("fixed", 1.0, [0.04, 0.04, 0.04])]

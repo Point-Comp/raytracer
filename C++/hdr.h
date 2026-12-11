@@ -38,17 +38,21 @@ class HDR {
             return vec3(0, 0, 0);
         }
         
+        // acos needs a unit vector, or y can exceed 1 and it returns NaN
         vec3 d = unit_vector(direction);
         
+        // Convert direction into spherical coordinates
         double theta = std::acos(d.y());
         double phi = std::atan2(-d.z(), d.x()) + pi;
         
+        // Convert spherical coordinates into image coordinates
         double u = phi / (2.0 * pi);
         double v = theta / pi;
         
         int x = static_cast<int>(u * width);
         int y = static_cast<int>(v * height);
         
+        // Keep coordinates inside the image
         x = std::max(0, std::min(x, width - 1));
         y = std::max(0, std::min(y, height - 1));
         
